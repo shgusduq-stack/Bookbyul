@@ -3396,7 +3396,7 @@ function renderBookEditSheet() {
     + '</div>'
     + '<div class="edit-row"><span class="edit-meta" style="margin:0">별점</span>'
     + '<span class="edit-stars' + (b.done ? '' : ' off') + '">' + stars + '</span></div>'
-    + (b.done ? '' : '<p class="edit-meta">완독으로 바꾸면 별점을 남길 수 있어요.</p>')
+    + (b.done ? '<p class="edit-meta">별점을 누르면 바로 저장돼요.</p>' : '<p class="edit-meta">완독으로 바꾸면 별점을 남길 수 있어요.</p>')
     + '<div class="edit-actions">'
     + (b.done ? '' : '<button class="btn btn-primary btn-block" data-action="edit-mark-done">🎉 완독했어요!</button>')
     + '<button class="btn btn-ghost btn-block btn-sm" data-action="save-book-edit">저장</button>'
@@ -5419,11 +5419,10 @@ var ACTIONS = {
     if (!bookEdit) return;
     if (!bookEdit.book.done) { toast('완독으로 바꾸면 별점을 남길 수 있어요'); return; }
     bookEdit.book.stars = parseInt(el.getAttribute('data-star'), 10) || 0;
-    if (bookEdit.saved) {
-      commitBookEdit(false);
+    if (commitBookEdit(false)) {
+      renderBookEditSheet();
       toast('★' + bookEdit.book.stars + '점을 남겼어요');
     }
-    renderBookEditSheet();
   },
   'save-book-edit': function () { commitBookEdit(true); },
   'delete-book-edit': function () { confirmDeleteBook(); },
