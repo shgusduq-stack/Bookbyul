@@ -2740,7 +2740,7 @@ function recBookHtml(r, lang) {
     + '<small>' + esc(r.why) + '</small>'
     + '<span class="rb-meta">' + catChip(r.cat);
   if (lang === 'en') html += '<span class="sr-badge' + (r.inBand ? '' : ' hi') + '">' + stargem(9, 'sky') + 'SR ' + fmtSr(r.sr) + '</span>';
-  html += '<span class="lib ' + (r.libOk ? 'ok' : 'busy') + '">📚 해운대도서관 ' + (r.libOk ? '대출가능 🟢' : '대출중 🟡') + '</span>'
+  html += '<span class="lib ' + (r.libOk ? 'ok' : 'busy') + '">📚 동네도서관 ' + (r.libOk ? '대출가능 🟢' : '대출중 🟡') + '</span>'
     + '<button class="store-btn" data-action="store-link" data-title="' + esc(r.title) + '">서점 보기</button>'
     + '</span></span></div>';
   return html;
