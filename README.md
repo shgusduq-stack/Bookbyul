@@ -15,7 +15,7 @@
 - `icon-192.png` · `icon-512.png` · `apple-touch-icon.png`(180×180) · `icon-32.png` — 버터 옐로우 배경에 별보석과 웃는 책 심볼(글자 없음)
 - `manifest.webmanifest` — 이름 `책별`, `display: standalone`, 테마색 `#FFD95A`
 - 휴대폰 브라우저에서 연 뒤 **홈 화면에 추가**하면 책별 아이콘의 앱처럼 열린다.
-- 아이콘 원본: `scratch/icon-raw-4.png` (1254×1254), 리사이즈는 `scratch/bookbyul-shots.py` 참고
+- 아이콘은 1254×1254 원본을 LANCZOS로 축소해 만들었다. 모양을 바꿀 때는 정사각 캔버스에 가장자리 여백 15%를 두고 다시 그린 뒤 같은 크기로 줄인다.
 
 ## 지난 날짜 기록 올리기
 
