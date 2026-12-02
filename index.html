@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FAFAF8">
+<meta name="theme-color" content="#FFD95A">
 <meta name="description" content="책별 - 초등학생 독서 인증 · 별보석 보상 프로토타입">
 <title>책별 · 우리 아이 독서 별보석</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="책별">
 <style>
 /* ============================================================
    책별 프로토타입 — 자체 CSS (외부 리소스 없음)
@@ -1248,6 +1255,24 @@ body.cel-on{overflow:hidden}
   .hero-char{flex:0 0 116px;width:116px}
   .char-chip{white-space:nowrap}
 }
+
+/* ---------- 달력에서 지난 날짜 골라 책 올리기 ---------- */
+button.cal-cell{border:0;margin:0;padding:0;font:inherit;color:inherit;text-align:center;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:transform .12s var(--ease),background .15s,box-shadow .15s}
+button.cal-cell:focus-visible{outline:2px solid #A98BF8;outline-offset:2px}
+button.cal-cell.past:active{transform:scale(.92);background:#F3EFFC}
+button.cal-cell.past.read:active,button.cal-cell.past.streak:active{background:#FAF0DC}
+.cal-hint{margin-top:9px;font-size:12.5px;font-weight:500;color:var(--ink-3);text-align:center;letter-spacing:-.01em}
+.past-banner{display:flex;align-items:center;gap:9px;background:#F5EFFF;border:1px solid #E3D6FB;border-radius:16px;padding:10px 12px;box-shadow:var(--shadow-soft)}
+.past-banner .pb-ico{font-size:19px;line-height:1}
+.past-banner .pb-txt{display:flex;flex-direction:column;min-width:0;gap:1px;line-height:1.25}
+.past-banner .pb-txt b{font-size:14px;font-weight:700;color:#6F4FD0;letter-spacing:-.03em}
+.past-banner .pb-txt small{font-size:12.5px;font-weight:500;color:#8A7BB0;letter-spacing:-.01em}
+.pb-btn{margin-left:auto;flex:0 0 auto;border:1px solid #DCCFF8;background:#fff;color:#6F4FD0;border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer;letter-spacing:-.02em}
+.pb-btn:active{background:#F3ECFF}
+.day-gems{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+.day-gems .dg{font-size:12.5px;font-weight:600;color:#8A85A0;background:#F7F5FA;border:1px solid #EFEAF7;border-radius:999px;padding:5px 9px}
+.day-gems .dg.on{color:#0E7A64;background:#EAFBF4;border-color:#CFF0E5}
+.day-hint{margin-top:8px;font-size:12.5px;font-weight:500;color:var(--ink-3);line-height:1.5;letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -1555,6 +1580,39 @@ function todayBooksOf(kid) {
   var e = todayEntry(kid);
   return e ? e.books : [];
 }
+/* ---------- 달력에서 지난 날짜 골라 책 올리기 ---------- */
+var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+function isoToDate(ds) {
+  var p = String(ds || '').split('-');
+  return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+}
+function dateLabel(ds) {
+  var d = isoToDate(ds);
+  if (isNaN(d.getTime())) return String(ds || '');
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WEEKDAYS[d.getDay()] + ')';
+}
+function dayEntry(kid, ds) {
+  if (!kid || !kid.history) return null;
+  for (var i = 0; i < kid.history.length; i++) if (kid.history[i].date === ds) return kid.history[i];
+  return null;
+}
+/* 그날 그 언어 책이 이미 있으면 그 별보석은 받은 날로 본다 (오늘은 mission 플래그도 함께) */
+function dayGems(kid, ds) {
+  var e = dayEntry(kid, ds);
+  var ko = false, en = false;
+  if (e) e.books.forEach(function (b) { if (b.lang === 'en') en = true; else ko = true; });
+  if (ds === TODAY_ISO && kid && kid.today) {
+    return { ko: !!(kid.today.ko || ko), en: !!(kid.today.en || en) };
+  }
+  return { ko: ko, en: en };
+}
+/* 지금 인증할 날짜: 지난 날짜를 고르지 않았으면 오늘 */
+function draftTarget() {
+  var ds = state.draft ? state.draft.targetDate : null;
+  return (isIsoDate(ds) && ds < TODAY_ISO) ? ds : null;
+}
+function targetDateIso() { return draftTarget() || TODAY_ISO; }
+function isPastTarget() { return !!draftTarget(); }
 function latestEntries(kid, limit) {
   var list = kid.history.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
   return list.slice(0, limit);
@@ -2249,6 +2307,16 @@ function renderHome() {
 
   h += '<div class="stack">';
 
+  /* 지난 날짜 기록 배너 */
+  if (isPastTarget()) {
+    var tb = targetDateIso();
+    h += '<div class="past-banner">'
+      + '<span class="pb-ico">📅</span>'
+      + '<span class="pb-txt"><b>' + dateLabel(tb) + ' 기록으로 올리는 중</b><small>' + tb + ' · 올리면 그 날짜로 저장돼요</small></span>'
+      + '<button class="pb-btn" data-action="target-today">오늘로 돌아가기</button>'
+      + '</div>';
+  }
+
   /* 히어로 */
   h += '<section class="hero">'
     + '<div class="hero-copy">'
@@ -2310,20 +2378,26 @@ function renderUpload(kid) {
 }
 
 function idlePanel(kid) {
-  var bothDone = kid.today.ko && kid.today.en;
+  var t = targetDateIso();
+  var past = isPastTarget();
+  var dm = dayGems(kid, t);
+  var bothDone = dm.ko && dm.en;
   var parentNote = kid.mode === 'parent'
     ? '<div class="parent-note">👩‍👦 엄마가 대신 올려주는 중이에요 · ' + esc(kid.name) + ' 몫으로 기록돼요</div>'
     : '';
   var doneNote = bothDone
-    ? '<div class="parent-note" style="background:#E9FBF5;color:#0E7A64;border-color:#C9F0E6">🎉 오늘 별보석 미션 완료! 더 읽은 책도 언제든 추가해 보세요</div>'
+    ? '<div class="parent-note" style="background:#E9FBF5;color:#0E7A64;border-color:#C9F0E6">🎉 ' + (past ? dateLabel(t) + '은' : '오늘') + ' 별보석 미션 완료! 더 읽은 책도 언제든 추가해 보세요</div>'
     : '';
-  return '<div class="card-head"><h2>📸 사진으로 인증</h2><span class="tag blue">AI 인식</span></div>'
+  return '<div class="card-head"><h2>📸 사진으로 인증</h2>'
+    + '<span>' + (past ? '<span class="tag purple">📅 ' + dateLabel(t) + '</span> ' : '') + '<span class="tag blue">AI 인식</span></span></div>'
     + parentNote
     + doneNote
     + '<div class="upload-hero">'
     + '<div style="width:62px;height:62px;margin:0 auto 4px;display:grid;place-items:center;filter:drop-shadow(0 6px 10px rgba(120,84,40,.16))">' + mascot(62) + '</div>'
-    + '<h3>오늘 읽은 책을 한 장에 찍어 주세요</h3>'
-    + '<p>여러 권을 한 번에 올려도 돼요.<br>별이가 제목과 한글·영어를 알아서 찾아줘요.</p>'
+    + '<h3>' + (past ? dateLabel(t) + '에 읽은 책을 한 장에 찍어 주세요' : '오늘 읽은 책을 한 장에 찍어 주세요') + '</h3>'
+    + (past
+      ? '<p>못 올린 날의 책도 지금 채울 수 있어요.<br>별이가 제목과 한글·영어를 알아서 찾아줘요.</p>'
+      : '<p>여러 권을 한 번에 올려도 돼요.<br>별이가 제목과 한글·영어를 알아서 찾아줘요.</p>')
     + '<div class="upload-actions">'
     + '<button class="btn-camera" data-action="pick-photo">📷 카메라로 바로 찍기</button>'
     + '<button class="btn-album" data-action="pick-album">🖼️ 앨범에서 고르기</button>'
@@ -2387,8 +2461,11 @@ function resultPanel(kid, d) {
   var books = d.books;
   var ko = 0, en = 0;
   books.forEach(function (b) { if (b.lang === 'ko') ko++; else en++; });
-  var gainKo = ko > 0 && !kid.today.ko ? 1 : 0;
-  var gainEn = en > 0 && !kid.today.en ? 1 : 0;
+  var t = targetDateIso();
+  var past = isPastTarget();
+  var dm = dayGems(kid, t);
+  var gainKo = ko > 0 && !dm.ko ? 1 : 0;
+  var gainEn = en > 0 && !dm.en ? 1 : 0;
   var gain = gainKo + gainEn;
   var rows = '';
   books.forEach(function (b, i) {
@@ -2423,10 +2500,12 @@ function resultPanel(kid, d) {
     + '<input class="add-input" id="newBookTitle" placeholder="책 제목 직접 추가" aria-label="책 제목 직접 추가">'
     + '<button class="add-btn" data-action="rec-add">추가</button>'
     + '</div></div>';
-  var label = gain > 0 ? '인증 완료 & 별보석 받기 +' + gain : '오늘 책 기록에 추가하기';
+  var label = gain > 0
+    ? (past ? dateLabel(t) + ' 별보석 +' + gain + ' 받기' : '인증 완료 & 별보석 받기 +' + gain)
+    : (past ? dateLabel(t) + ' 기록에 추가하기' : '오늘 책 기록에 추가하기');
   var note = gain === 0
-    ? '오늘 별보석은 이미 받았지만, 읽은 책 기록과 통계에는 계속 쌓여요!'
-    : (ko && kid.today.ko ? '한글책은 오늘 이미 받아서 영어책 별보석만 더해져요' : '');
+    ? (past ? '이 날은 이미 별보석을 받았지만, 읽은 책 기록과 통계에는 계속 쌓여요!' : '오늘 별보석은 이미 받았지만, 읽은 책 기록과 통계에는 계속 쌓여요!')
+    : (ko && dm.ko ? '한글책은 ' + (past ? '이 날' : '오늘') + ' 이미 받아서 영어책 별보석만 더해져요' : '');
 
   var ai = d.source === 'ai';
   var headMain = books.length
@@ -2439,7 +2518,8 @@ function resultPanel(kid, d) {
     ? (ko > 0 ? '한글 ' + ko + '권 ' : '') + (en > 0 ? '영어 ' + en + '권' : '')
     : '0권';
 
-  return '<div class="card-head"><h2>📸 사진으로 인증</h2><span class="tag green">인식 완료</span></div>'
+  return '<div class="card-head"><h2>📸 사진으로 인증</h2>'
+    + '<span>' + (past ? '<span class="tag purple">📅 ' + dateLabel(t) + '</span> ' : '') + '<span class="tag green">인식 완료</span></span></div>'
     + '<div class="thumb-row">'
     + '<div class="thumb">' + photoInner(d) + '</div>'
     + '<div class="thumb-txt"><b>' + headMain + '</b><small>' + headSub + '</small></div>'
@@ -2809,7 +2889,7 @@ function renderRecords() {
     + '<span><i class="legend-sw g"></i>인증한 날</span>'
     + '<span>🔥 연속 달성</span>'
     + '<span><i class="legend-sw t"></i>오늘</span>'
-    + '</div></section>';
+    + '</div><p class="cal-hint">📅 지난 날짜를 누르면 그날 읽은 책을 올릴 수 있어요</p></section>';
 
   var recs = recommendations(kid, countsKo, countsEn);
   if (recs.ko.length || recs.en.length) {
@@ -2882,11 +2962,54 @@ function calendarHtml(kid, y, m) {
     if (ds === TODAY_ISO) cls.push('today');
     if (ds > TODAY_ISO) cls.push('future');
     var mark = has ? (streakSet[ds] ? '<span class="cal-ic">' + flameSvg(10) + '</span>' : stargem(9)) : '';
-    html += '<div class="' + cls.join(' ') + '" aria-label="' + (m + 1) + '월 ' + d + '일' + (has ? ' 인증함' : '') + '">'
-      + '<span class="d">' + d + '</span><span class="m">' + mark + '</span></div>';
+    var label = (m + 1) + '월 ' + d + '일 · ' + (has ? has + '권 인증함' : '아직 올린 책 없음') + (ds > TODAY_ISO ? '' : ' · 눌러서 이 날 책 올리기');
+    if (ds > TODAY_ISO) {
+      html += '<div class="' + cls.join(' ') + '" aria-label="' + label + '">'
+        + '<span class="d">' + d + '</span><span class="m">' + mark + '</span></div>';
+    } else {
+      html += '<button type="button" class="' + cls.join(' ') + '" data-action="cal-day" data-date="' + ds + '" aria-label="' + label + '">'
+        + '<span class="d">' + d + '</span><span class="m">' + mark + '</span></button>';
+    }
   }
   html += '</div>';
   return html;
+}
+
+function openDaySheet(ds) {
+  var kid = currentKid();
+  if (!kid || !isIsoDate(ds)) return;
+  if (ds > TODAY_ISO) { toast('아직 오지 않은 날짜예요'); return; }
+  var e = dayEntry(kid, ds);
+  var dm = dayGems(kid, ds);
+  var isToday = ds === TODAY_ISO;
+  var rows = '';
+  if (e && e.books.length) {
+    e.books.forEach(function (b) {
+      rows += '<div class="book-row">'
+        + '<span class="b-icon">' + bookIco(b.lang) + '</span>'
+        + '<span class="b-title">' + esc(b.title) + '</span>'
+        + '<span class="b-meta">' + bookBadge(b) + starMini(b.stars) + catChip(b.cat) + '</span>'
+        + '</div>';
+    });
+  } else {
+    rows = '<div class="empty-box"><span class="em">📖</span>이 날은 아직 올린 책이 없어요</div>';
+  }
+  var gemChips = '<div class="day-gems">'
+    + '<span class="dg' + (dm.ko ? ' on' : '') + '">한글 별보석 ' + (dm.ko ? '✓' : '·') + '</span>'
+    + '<span class="dg' + (dm.en ? ' on' : '') + '">영어 별보석 ' + (dm.en ? '✓' : '·') + '</span>'
+    + '</div>';
+  var hint = (dm.ko && dm.en)
+    ? '이 날은 별보석을 다 받았어요. 책만 기록에 더해져요.'
+    : '아직 안 받은 별보석은 이 날 책을 올리면 바로 받을 수 있어요.';
+  openSheet('<div class="sheet-head"><div><h3>' + ds + ' (' + WEEKDAYS[isoToDate(ds).getDay()] + ')</h3>'
+    + '<p class="sheet-sub">' + (isToday ? '오늘 기록이에요' : '지난 날 기록 · 지금 올려도 그 날짜로 저장돼요') + '</p></div>'
+    + '<button class="close-x" data-action="close-overlay" aria-label="닫기">✕</button></div>'
+    + '<div class="book-list">' + rows + '</div>'
+    + gemChips
+    + '<p class="day-hint">' + hint + '</p>'
+    + '<div class="modal-actions" style="display:flex;flex-direction:column;gap:7px;margin-top:14px">'
+    + '<button class="btn btn-primary btn-block" data-action="start-past-upload" data-date="' + ds + '">📸 이 날 책 사진 올리기</button>'
+    + '<button class="btn btn-ghost btn-block btn-sm" data-action="close-overlay">닫기</button></div>');
 }
 
 function recentBooks(kid, n) {
@@ -2988,14 +3111,15 @@ function cancelAI() {
   }
 }
 function emptyDraft() {
-  return { stage: 'idle', photo: null, sample: false, source: '', books: [], addLang: 'ko', error: '', errorKind: '' };
+  return { stage: 'idle', photo: null, sample: false, source: '', books: [], addLang: 'ko', error: '', errorKind: '', targetDate: null };
 }
 function startRecognition(photo, isSample) {
   var addLang = state.draft.addLang || 'ko';
   cancelAI();
   state.draft = {
     stage: 'loading', photo: photo || null, sample: !!isSample,
-    source: isSample ? 'sample' : 'ai', books: [], addLang: addLang, error: '', errorKind: ''
+    source: isSample ? 'sample' : 'ai', books: [], addLang: addLang, error: '', errorKind: '',
+    targetDate: state.draft.targetDate || null
   };
   render({ keepScroll: true });
   var token = ++recToken;
@@ -3041,13 +3165,16 @@ function claimBooks() {
     toast('인식된 책이 없어요. 책을 추가하거나 다시 찍어 주세요.');
     return;
   }
+  var target = targetDateIso();
+  var past = target !== TODAY_ISO;
+  var dm = dayGems(kid, target);
   var hasKo = books.some(function (b) { return b.lang === 'ko'; });
   var hasEn = books.some(function (b) { return b.lang === 'en'; });
-  var gainKo = hasKo && !kid.today.ko ? 1 : 0;
-  var gainEn = hasEn && !kid.today.en ? 1 : 0;
+  var gainKo = hasKo && !dm.ko ? 1 : 0;
+  var gainEn = hasEn && !dm.en ? 1 : 0;
   var gain = gainKo + gainEn;
   var before = currentStreak(kid);
-  var entry = todayEntry(kid);
+  var entry = dayEntry(kid, target);
   var clean = books.map(function (b) {
     var pages = null;
     if (!b.done && b.pages) {
@@ -3063,18 +3190,29 @@ function claimBooks() {
     };
   });
   if (entry) entry.books = entry.books.concat(clean);
-  else kid.history.push({ date: TODAY_ISO, books: clean.slice() });
-  kid.today.ko = kid.today.ko || hasKo;
-  kid.today.en = kid.today.en || hasEn;
+  else {
+    kid.history.push({ date: target, books: clean.slice() });
+    kid.history.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  }
+  if (!past) {
+    kid.today.ko = kid.today.ko || hasKo;
+    kid.today.en = kid.today.en || hasEn;
+  }
   var after = currentStreak(kid);
-  var bonus = after > before && after % 10 === 0 ? 5 : 0;
+  var bonus = 0;
+  if (after > before) {
+    var steps = Math.floor(after / 10) - Math.floor(before / 10);
+    if (steps > 0) bonus = steps * 5;
+  }
   kid.gems += gain + bonus;
   state.draft = emptyDraft();
   render();
   if (gain + bonus > 0) {
-    showCelebration(kid, gainKo, gainEn, bonus, after);
+    showCelebration(kid, gainKo, gainEn, bonus, after, past ? target : null);
   } else {
-    toast('오늘 읽은 책 ' + clean.length + '권을 기록에 추가했어요! 📚');
+    toast(past
+      ? dateLabel(target) + ' 기록에 ' + clean.length + '권을 올렸어요! 📚'
+      : '오늘 읽은 책 ' + clean.length + '권을 기록에 추가했어요! 📚');
   }
 }
 /* ---------- 효과음 · 진동 · 축하 파티클 ---------- */
@@ -3366,7 +3504,7 @@ function starGemSvg() {
     + '</svg>';
 }
 
-function showCelebration(kid, gainKo, gainEn, bonus, streak) {
+function showCelebration(kid, gainKo, gainEn, bonus, streak, pastDate) {
   var total = gainKo + gainEn + bonus;
   var chips = '';
   if (gainKo) chips += '<span class="cel-chip ko"><i></i>한글책 +1</span>';
@@ -3375,9 +3513,11 @@ function showCelebration(kid, gainKo, gainEn, bonus, streak) {
   var bonusHtml = bonus
     ? '<div class="cel-bonus">🎉 ' + streak + '일 연속 달성 보너스 <b>+' + bonus + '</b></div>'
     : '';
-  var sub = bonus
-    ? esc(kid.name) + '의 불꽃이 꺼지지 않았어요!'
-    : '오늘도 책을 읽은 ' + esc(kid.name) + ', 정말 멋져요!';
+  var sub = pastDate
+    ? dateLabel(pastDate) + '에 읽은 책을 잘 채웠어요!'
+    : (bonus
+      ? esc(kid.name) + '의 불꽃이 꺼지지 않았어요!'
+      : '오늘도 책을 읽은 ' + esc(kid.name) + ', 정말 멋져요!');
   var root = document.getElementById('celebrate-root');
   if (!root) return;
   root.innerHTML =
@@ -3392,7 +3532,7 @@ function showCelebration(kid, gainKo, gainEn, bonus, streak) {
     + '<i class="cel-spark s1">✦</i><i class="cel-spark s2">✦</i><i class="cel-spark s3">✦</i><i class="cel-spark s4">✦</i></div>'
     + '</div>'
     + '<div class="cel-copy" role="status">'
-    + '<span class="cel-eyebrow">오늘의 책 미션 완료!</span>'
+    + '<span class="cel-eyebrow">' + (pastDate ? dateLabel(pastDate) + ' 기록 완료!' : '오늘의 책 미션 완료!') + '</span>'
     + '<h2 class="cel-title">별보석 <b>+' + total + '</b>개 획득!</h2>'
     + '<p class="cel-sub">' + sub + '</p>'
     + bonusHtml
@@ -4432,7 +4572,8 @@ function recognizeWithGemini(dataUrl) {
   cancelAI();
   state.draft = {
     stage: 'loading', photo: dataUrl, sample: false, source: 'ai',
-    books: [], addLang: state.draft.addLang || 'ko', error: '', errorKind: ''
+    books: [], addLang: state.draft.addLang || 'ko', error: '', errorKind: '',
+    targetDate: state.draft.targetDate || null
   };
   render({ keepScroll: true });
   var token = ++recToken;
@@ -4739,6 +4880,25 @@ var ACTIONS = {
   'do-delete-gift': function (el) { doDeleteGift(el.getAttribute('data-gift')); },
   'store-link': function (el) {
     toast('「' + el.getAttribute('data-title') + '」 서점 제휴 링크는 정식 버전에서 열려요 📚');
+  },
+  'cal-day': function (el) { openDaySheet(el.getAttribute('data-date')); },
+  'start-past-upload': function (el) {
+    var ds = el.getAttribute('data-date');
+    if (!isIsoDate(ds) || ds > TODAY_ISO) return;
+    cancelAI();
+    recToken++;
+    closeOverlay();
+    state.draft = emptyDraft();
+    state.draft.targetDate = ds < TODAY_ISO ? ds : null;
+    state.tab = 'home';
+    render();
+    toast(ds < TODAY_ISO ? dateLabel(ds) + ' 기록으로 올려요 📅' : '오늘 기록으로 올려요');
+    setTimeout(scrollToUpload, 160);
+  },
+  'target-today': function () {
+    state.draft.targetDate = null;
+    render({ keepScroll: true });
+    toast('오늘 기록으로 돌아왔어요');
   },
   'month-prev': function () { shiftMonth(-1); },
   'month-next': function () { shiftMonth(1); },
