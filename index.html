@@ -1308,13 +1308,13 @@ var EN_BANK = {
 };
 
 var KID_DEFS = [
-  { id: 'haneul',  name: '하늘', nick: '책읽는하늘', grade: '초3', family: '우리집', animal: 'bunny',  mode: 'self',   streak: 9,  gems: 24, today: { ko: false, en: false }, seed: 3,  sr: { min: 1.8, max: 2.5 }, friends: ['dodam', 'iden', 'raon'] },
-  { id: 'dodam', name: '도담', nick: '도담짱',     grade: '초1', family: '우리집', animal: 'dino',   mode: 'parent', streak: 4,  gems: 12, today: { ko: true,  en: false }, seed: 5,  sr: { min: 0.5, max: 1.0 }, friends: ['soeun'] },
-  { id: 'soeun', name: '소은', nick: '소은맘',     grade: '초1', family: '소은네', animal: 'princess', mode: 'parent', streak: 6,  gems: 18, today: { ko: true,  en: true  }, seed: 8,  sr: { min: 0.6, max: 1.2 }, friends: ['iden'] },
-  { id: 'iden',  name: '이든', nick: '별빛이든',   grade: '초3', family: '소은네', animal: 'starex', mode: 'self',   streak: 7,  gems: 41, today: { ko: true,  en: false }, seed: 11, sr: { min: 2.0, max: 2.8 }, friends: ['sion'] },
-  { id: 'sion',  name: '시온', nick: '시온99',     grade: '초4', family: '시온네', animal: 'soccer', mode: 'self',   streak: 15, gems: 63, today: { ko: true,  en: true  }, seed: 14, sr: { min: 2.4, max: 3.2 }, friends: ['raon'] },
-  { id: 'raon',   name: '라온', nick: '책벌레라온', grade: '초2', family: '시온네', animal: 'idol',   mode: 'parent', streak: 2,  gems: 5,  today: { ko: false, en: false }, seed: 17, sr: { min: 1.2, max: 1.8 }, friends: [] },
-  { id: 'aron',   name: '아롱', nick: '아롱아롱',     grade: '초2', family: '새 친구', animal: 'nerd',   mode: 'self',   streak: 3,  gems: 9,  today: { ko: true,  en: false }, seed: 21, sr: { min: 1.0, max: 1.6 }, friends: [] }
+  { id: 'haneul',  name: '하나', nick: '책읽는하나', grade: '초3', family: '우리집', animal: 'bunny',  mode: 'self',   streak: 9,  gems: 24, today: { ko: false, en: false }, seed: 3,  sr: { min: 1.8, max: 2.5 }, friends: ['dodam', 'iden', 'raon'] },
+  { id: 'dodam', name: '도리', nick: '도리짱',     grade: '초1', family: '우리집', animal: 'dino',   mode: 'parent', streak: 4,  gems: 12, today: { ko: true,  en: false }, seed: 5,  sr: { min: 0.5, max: 1.0 }, friends: ['soeun'] },
+  { id: 'soeun', name: '소미', nick: '소미맘',     grade: '초1', family: '소미네', animal: 'princess', mode: 'parent', streak: 6,  gems: 18, today: { ko: true,  en: true  }, seed: 8,  sr: { min: 0.6, max: 1.2 }, friends: ['iden'] },
+  { id: 'iden',  name: '이레', nick: '별빛이레',   grade: '초3', family: '소미네', animal: 'starex', mode: 'self',   streak: 7,  gems: 41, today: { ko: true,  en: false }, seed: 11, sr: { min: 2.0, max: 2.8 }, friends: ['sion'] },
+  { id: 'sion',  name: '시우', nick: '시우99',     grade: '초4', family: '시우네', animal: 'soccer', mode: 'self',   streak: 15, gems: 63, today: { ko: true,  en: true  }, seed: 14, sr: { min: 2.4, max: 3.2 }, friends: ['raon'] },
+  { id: 'raon',   name: '라희', nick: '책벌레라희', grade: '초2', family: '시우네', animal: 'idol',   mode: 'parent', streak: 2,  gems: 5,  today: { ko: false, en: false }, seed: 17, sr: { min: 1.2, max: 1.8 }, friends: [] },
+  { id: 'aron',   name: '아리', nick: '아리아리',     grade: '초2', family: '새 친구', animal: 'nerd',   mode: 'self',   streak: 3,  gems: 9,  today: { ko: true,  en: false }, seed: 21, sr: { min: 1.0, max: 1.6 }, friends: [] }
 ];
 
 var GIFTS = [
@@ -1332,7 +1332,7 @@ var REQUESTS = [
 ];
 
 var PARENT = { id: 'parent', name: '엄마', role: 'parent', animal: 'mom', grade: '부모 관리' };
-var FAMILY_ORDER = ['우리집', '소은네', '시온네'];
+var FAMILY_ORDER = ['우리집', '소미네', '시우네'];
 
 function pickTitle(list, n) { return list[((n % list.length) + list.length) % list.length]; }
 
@@ -3669,14 +3669,14 @@ function openProfileEdit(id, from) {
     + '<button class="close-x" data-action="cancel-profile-edit" aria-label="닫기">✕</button></div>'
     + '<div class="prof-preview" id="profPreview">' + profPreviewHtml(name, grade, isParent, profileEdit.mode) + '</div>'
     + '<div class="field"><label for="profName">' + (isParent ? '부모 이름' : '아이 이름') + '</label>'
-    + '<input type="text" id="profName" maxlength="10" autocomplete="off" placeholder="' + (isParent ? '예: 하늘맘' : '예: 하늘') + '" value="' + esc(name) + '"></div>';
+    + '<input type="text" id="profName" maxlength="10" autocomplete="off" placeholder="' + (isParent ? '예: 하나맘' : '예: 하나') + '" value="' + esc(name) + '"></div>';
   if (!isParent) {
     html += '<div class="field"><label for="profGrade">학년/설명</label>'
       + '<input type="text" id="profGrade" maxlength="12" autocomplete="off" placeholder="예: 초3" value="' + esc(grade) + '">'
       + '<div class="grade-picks" id="gradePicks">' + gradeList + '</div>'
       + '<p class="field-hint">위에서 고르거나 직접 입력해요. ‘초3 · 직접 인증’처럼 소개를 붙여도 돼요.</p></div>'
       + '<div class="field"><label for="profNick">고유 닉네임</label>'
-      + '<input type="text" id="profNick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="예: 책읽는하늘" value="' + esc(nick) + '">'
+      + '<input type="text" id="profNick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="예: 책읽는하나" value="' + esc(nick) + '">'
       + '<p class="nick-check" id="nickCheck"></p>'
       + '<p class="field-hint">한글·영문·숫자 2~12자 · 친구에게 알려 주는 나만의 이름이에요.</p></div>';
   }
@@ -3843,9 +3843,9 @@ function openFriendSheet(query) {
     + '<p class="sheet-sub">닉네임 하나로 친구를 찾아요. 닉네임은 중복되지 않는 나만의 이름이에요.</p></div>'
     + '<button class="close-x" data-action="close-overlay" aria-label="닫기">✕</button></div>'
     + '<div class="search-box"><span class="s-ico">🔍</span>'
-    + '<input id="friendSearch" placeholder="닉네임 검색 (예: 별빛이든)" value="' + esc(q) + '" autocomplete="off" aria-label="친구 닉네임 검색"></div>'
+    + '<input id="friendSearch" placeholder="닉네임 검색 (예: 별빛이레)" value="' + esc(q) + '" autocomplete="off" aria-label="친구 닉네임 검색"></div>'
     + '<div class="cand-list" id="candList">' + candRowsHtml(me, q) + '</div>'
-    + '<div class="hint-box">검색 예시: <b>소은맘</b> · <b>시온99</b> · <b>아롱아롱</b></div>'
+    + '<div class="hint-box">검색 예시: <b>소미맘</b> · <b>시우99</b> · <b>아리아리</b></div>'
     + '<div class="profile-section" id="friendCountLabel">👥 내 친구 ' + (me ? friendsOf(me).length : 0) + '명</div>'
     + '<div class="friend-list" id="friendMini">' + (me ? friendsMiniHtml(me) : '') + '</div>';
   openSheet(html);
