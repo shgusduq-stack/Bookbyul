@@ -2,7 +2,7 @@
 
 어린이 독서 사진 인증 웹앱. 단일 HTML 파일(`index.html`)로 동작하며, 기록은 브라우저 `localStorage`에 저장됩니다.
 
-- 웹: https://shgusduq-stack.github.io/bookbyul/
+- 웹: https://shgusduq-stack.github.io/Bookbyul/
 - 원본 프로토타입: `bookgem-prototype/index.html`
 
 ## 수정 방법
