@@ -1307,11 +1307,28 @@ button.cal-cell.past.read:active,button.cal-cell.past.streak:active{background:#
 .chip .chip-basket{border:none;background:none;padding:0 2px;margin-left:1px;font-size:13px;line-height:1;cursor:pointer;opacity:.55;flex:0 0 auto}
 .chip .chip-basket:active{opacity:1}
 .chip .chip-basket.in{opacity:1}
+/* 친구 피드 책 줄 · 나도 읽을래 */
+.feed-books{display:flex;flex-direction:column;gap:6px;margin-top:11px}
+.feed-book{display:flex;align-items:center;gap:8px;background:#FBFAFD;border:1px solid #F0ECF5;border-radius:12px;padding:7px 8px 7px 10px}
+.feed-book .fb-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.feed-book .fb-title{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;font-size:14px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em}
+.feed-book .fb-title .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed-book .lang-dot{width:5px;height:5px;border-radius:50%;flex:0 0 auto}
+.feed-book .lang-dot.ko{background:#E9A15A}
+.feed-book .lang-dot.en{background:#78B6E8}
+.wish-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;border:1px solid #E2D8F8;background:#F6F1FF;color:#6544C2;font-size:13px;font-weight:700;padding:7px 10px;border-radius:10px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em;transition:.15s}
+.wish-btn:active{transform:scale(.97)}
+.wish-btn.in{background:#EAFBF4;border-color:#C4EBDD;color:#0B6A58}
+.wish-btn.in:active{transform:none}
 .basket-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:14px;background:#fff;border:1px solid #F4F0E9;box-shadow:var(--shadow-soft)}
 .basket-row .bk-emoji{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:#FDFAF5;flex:0 0 auto}
 .basket-row .bk-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .basket-row .bk-body b{font-size:14px;font-weight:700;letter-spacing:-.025em;line-height:1.35;word-break:keep-all}
 .basket-row .bk-body small{font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.basket-row.from-feed{border-color:#E7DEFA;background:#FDFCFF}
+.basket-row .bk-src{align-self:flex-start;display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:12.5px;font-weight:600;color:#6544C2;background:#F4EEFF;border:1px solid #E4DAFB;border-radius:999px;padding:2px 8px;letter-spacing:-.02em}
+.basket-note{margin-top:9px;padding:9px 11px;border-radius:11px;background:#F8F5FF;border:1px solid #EAE1FB;color:#54407F;font-size:13px;font-weight:500;line-height:1.5;letter-spacing:-.01em}
+.basket-note b{color:#6544C2;font-weight:700}
 .basket-row .bk-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
 .bs-acts{display:flex;gap:4px}
 .bs-mini{border:1px solid var(--line);background:#fff;color:#6A6E80;font-size:12px;font-weight:700;padding:3px 7px;border-radius:7px;cursor:pointer;white-space:nowrap}
@@ -3210,14 +3227,19 @@ function renderFriends() {
     var ko = 0, en = 0;
     tb.forEach(function (b) { if (b.lang === 'ko') ko++; else en++; });
     var s = currentStreak(k);
-    var c = state.cheers[k.id];
-    if (!c) { c = state.cheers[k.id] = { clap: 0, clapMe: false, heart: 0, heartMe: false }; }
-    var chips = '';
+    var nick = String(k.nick || k.name || '').trim();
+    var books = '';
     tb.forEach(function (b) {
       var inB = inBasket(b.title, b.lang);
-      chips += '<span class="chip"><span class="lang-dot ' + b.lang + '"></span><span>' + esc(b.title) + '</span>' + bookBadge(b) + starMini(b.stars)
-        + '<button class="chip-basket' + (inB ? ' in' : '') + '" data-action="basket-toggle" data-title="' + esc(b.title) + '" data-lang="' + b.lang + '" data-cat="' + esc(b.cat || '창작') + '"'
-        + ' aria-pressed="' + (inB ? 'true' : 'false') + '" aria-label="' + (inB ? '도서관 장바구니에서 빼기' : '도서관 장바구니에 담기') + '">' + (inB ? '✓' : '🧺') + '</button></span>';
+      books += '<div class="feed-book">'
+        + '<span class="fb-main">'
+        + '<span class="fb-title"><span class="lang-dot ' + b.lang + '"></span><span class="t">' + esc(b.title) + '</span></span>'
+        + bookBadge(b) + starMini(b.stars) + '</span>'
+        + '<button class="wish-btn' + (inB ? ' in' : '') + '" data-action="feed-wish"'
+        + ' data-title="' + esc(b.title) + '" data-lang="' + b.lang + '" data-cat="' + esc(b.cat || '창작') + '" data-nick="' + esc(nick) + '"'
+        + ' aria-pressed="' + (inB ? 'true' : 'false') + '"'
+        + ' aria-label="' + esc(b.title) + (inB ? ' 니도서관 목록에 담김' : ' 나도 읽을래 · 도서관 목록에 담기') + '">'
+        + (inB ? '✓ 도서관 담김' : '📚 나도 읽을래') + '</button></div>';
     });
     h += '<article class="feed-card">'
       + '<div class="feed-head">'
@@ -3231,15 +3253,11 @@ function renderFriends() {
         ? (ko ? '<span class="badge ko">한글 ' + ko + '</span>' : '') + (en ? '<span class="badge en">영어 ' + en + '</span>' : '')
         : '<span class="badge none">인증 전</span>')
       + '</div></div>'
-      + (chips ? '<div class="chips">' + chips + '</div>' : '<p class="muted" style="margin-top:9px">아직 오늘 책을 올리지 않았어요. 응원을 보내 볼까요?</p>')
-      + '<div class="cheer-row">'
-      + '<button class="cheer' + (c.clapMe ? ' on' : '') + '" data-action="cheer" data-id="' + k.id + '" data-type="clap" aria-pressed="' + (c.clapMe ? 'true' : 'false') + '">👏 최고야 <b>' + c.clap + '</b></button>'
-      + '<button class="cheer heart' + (c.heartMe ? ' on' : '') + '" data-action="cheer" data-id="' + k.id + '" data-type="heart" aria-pressed="' + (c.heartMe ? 'true' : 'false') + '">❤️ 좋아요 <b>' + c.heart + '</b></button>'
-      + '</div>'
+      + (books ? '<div class="feed-books">' + books + '</div>' : '<p class="muted" style="margin-top:9px">아직 오늘 책을 올리지 않았어요.</p>')
       + '</article>';
   });
 
-  h += '<p class="muted" style="text-align:center;padding:2px 12px">친구가 읽은 책을 보고 같이 응원해 주세요. 경쟁이 아니라 같이 가는 독서!</p>';
+  h += '<p class="muted" style="text-align:center;padding:2px 12px">친구가 읽은 책이 궁금하면 <b>📚 나도 읽을래</b>를 눌러요. 도서관 목록에 담기고, 엄마가 도서관 탭에서 함께 봐요.</p>';
   h += '</div>';
   return h;
 }
@@ -3442,11 +3460,7 @@ function renderRecords() {
   var h = '<div class="stack">';
 
   h += '<div class="tab-head"><h2>내 기록</h2><span class="tag green">' + flameSvg(11) + ' ' + currentStreak(kid) + '일 연속</span></div>';
-  h += '<button class="basket-strip" data-action="open-basket" aria-label="도서관 장바구니 열기">'
-    + '<span class="bs-ico">🧺</span>'
-    + '<span class="bs-txt"><b>도서관 장바구니 (' + basketCount() + ')</b>'
-    + '<small>' + (basketCount() ? '대출 가능 ' + basketAvailableCount() + '권 · 눌러서 확인' : '추천 책을 담아 두면 대출 여부를 한눈에 봐요') + '</small></span>'
-    + '<span class="bs-go">열기</span></button>';
+  h += basketStripHtml('추천 책을 담아 두면 대출 여부를 한눈에 봐요');
 
   h += '<p class="rec-who"><b>' + esc(kid.name) + '</b> · ' + esc(kid.grade) + '<span class="rw-nick">🏷️ ' + esc(kid.nick) + '</span></p>';
 
@@ -3652,6 +3666,7 @@ function renderParentRecords() {
   var isThisMonth = (y === TODAY.getFullYear() && m === TODAY.getMonth());
   var h = '<div class="stack">';
   h += '<div class="tab-head"><h2>아이들 기록</h2><span class="tag purple">부모 시점</span></div>';
+  h += basketStripHtml('아이가 친구 피드에서 담은 책은 여기서 확인해요');
   h += '<div class="month-nav"><button data-action="month-prev" aria-label="이전 달">◀</button>'
     + '<b>' + monthName(y, m) + (isThisMonth ? ' · 이번 달' : '') + '</b>'
     + '<button data-action="month-next" aria-label="다음 달"' + (isThisMonth ? ' disabled style="opacity:.35"' : '') + '>▶</button></div>';
@@ -3719,12 +3734,33 @@ function basketAvailableCount() {
   (state.basket || []).forEach(function (b) { if (libAvailable(b.title)) n++; });
   return n;
 }
-function inBasket(title, lang) {
+function basketItem(title, lang) {
   var key = basketKey(title, lang);
   for (var i = 0; i < (state.basket || []).length; i++) {
-    if (basketKey(state.basket[i].title, state.basket[i].lang) === key) return true;
+    if (basketKey(state.basket[i].title, state.basket[i].lang) === key) return state.basket[i];
   }
-  return false;
+  return null;
+}
+function inBasket(title, lang) { return !!basketItem(title, lang); }
+/* 친구 피드에서 담은 책 수 — 부모가 도서관 탭에서 한눈에 구분하도록 */
+function basketFriendCount() {
+  var n = 0;
+  (state.basket || []).forEach(function (b) { if (b && b.src && b.src.nick) n++; });
+  return n;
+}
+/* 친구 피드 '나도 읽을래' — 이미 담긴 책은 중복으로 넣지 않고, 출처(친구 별명)만 남긴다 */
+function addBasketItem(title, lang, cat, nick) {
+  var t = String(title || '').trim();
+  if (!t) return 'empty';
+  var src = nick ? { nick: String(nick).slice(0, 20) } : null;
+  var found = basketItem(t, lang);
+  if (found) {
+    if (src && !found.src) found.src = src;
+    return 'exists';
+  }
+  if ((state.basket || []).length >= 60) return 'full';
+  state.basket.push({ title: t.slice(0, 120), lang: lang === 'en' ? 'en' : 'ko', cat: normCat(cat), src: src });
+  return 'added';
 }
 function toggleBasket(title, lang, cat) {
   var t = String(title || '').trim();
@@ -3737,7 +3773,7 @@ function toggleBasket(title, lang, cat) {
     }
   }
   if (state.basket.length >= 60) { toast('장바구니는 60권까지 담을 수 있어요'); return false; }
-  state.basket.push({ title: t.slice(0, 120), lang: lang === 'en' ? 'en' : 'ko', cat: normCat(cat) });
+  state.basket.push({ title: t.slice(0, 120), lang: lang === 'en' ? 'en' : 'ko', cat: normCat(cat), src: null });
   return true;
 }
 function toggleBasketAction(el) {
@@ -3745,27 +3781,52 @@ function toggleBasketAction(el) {
   render({ keepScroll: true });
   toast(added ? '🧺 도서관 장바구니에 담았어요' : '장바구니에서 뺐어요');
 }
+function feedWishAction(el) {
+  var res = addBasketItem(
+    el.getAttribute('data-title'), el.getAttribute('data-lang'),
+    el.getAttribute('data-cat'), el.getAttribute('data-nick')
+  );
+  if (res === 'full') { toast('장바구니는 60권까지 담을 수 있어요'); return; }
+  if (res === 'empty') return;
+  render({ keepScroll: true });
+  toast(res === 'added' ? '🧺 도서관 목록에 담았어요!' : '이미 도서관 목록에 있어요');
+}
 function removeBasketItem(title, lang) {
   toggleBasket(title, lang, null);
   render({ keepScroll: true });
   openBasketSheet();
   toast('장바구니에서 뺐어요');
 }
+function basketStripHtml(emptyHint) {
+  return '<button class="basket-strip" data-action="open-basket" aria-label="도서관 장바구니 열기">'
+    + '<span class="bs-ico">🧺</span>'
+    + '<span class="bs-txt"><b>도서관 장바구니 (' + basketCount() + ')</b>'
+    + '<small>' + (basketCount()
+      ? '대출 가능 ' + basketAvailableCount() + '권'
+        + (basketFriendCount() ? ' · 친구 책 ' + basketFriendCount() + '권' : '') + ' · 눌러서 확인'
+      : emptyHint) + '</small></span>'
+    + '<span class="bs-go">열기</span></button>';
+}
 function openBasketSheet() {
   var n = basketCount();
+  var friendN = basketFriendCount();
   var h = '<div class="sheet-head"><div><h3>🧺 도서관 장바구니</h3>'
-    + '<p class="sheet-sub">담아 둔 ' + n + '권 · 대출 가능 ' + basketAvailableCount() + '권</p></div>'
+    + '<p class="sheet-sub">담아 둔 ' + n + '권 · 대출 가능 ' + basketAvailableCount() + '권'
+    + (friendN ? ' · 친구 책에서 찜 ' + friendN + '권' : '') + '</p></div>'
     + '<button class="close-x" data-action="close-overlay" aria-label="닫기">✕</button></div>';
   if (!n) {
-    h += '<div class="empty-box"><span class="em">🧺</span>아직 담은 책이 없어요<br>추천 책이나 친구가 읽은 책에서 <b>🧺 도서관 담기</b>를 눌러 보세요</div>';
+    h += '<div class="empty-box"><span class="em">🧺</span>아직 담은 책이 없어요<br>추천 책이나 친구 피드의 <b>📚 나도 읽을래</b>로 담아 보세요</div>';
   } else {
     var rows = '';
     state.basket.forEach(function (b) {
       var ok = libAvailable(b.title);
-      rows += '<div class="basket-row">'
+      var fromN = (b.src && b.src.nick) ? String(b.src.nick) : '';
+      rows += '<div class="basket-row' + (fromN ? ' from-feed' : '') + '">'
         + '<span class="bk-emoji">' + bookIco(b.lang) + '</span>'
         + '<span class="bk-body"><b>' + esc(b.title) + '</b>'
-        + '<small>' + esc(b.cat) + ' · ' + (b.lang === 'en' ? '영어책' : '한글책') + '</small></span>'
+        + '<small>' + esc(b.cat) + ' · ' + (b.lang === 'en' ? '영어책' : '한글책') + '</small>'
+        + (fromN ? '<span class="bk-src">👀 친구 ' + esc(fromN) + ' 책에서 찜</span>' : '')
+        + '</span>'
         + '<span class="bk-side"><span class="lib ' + (ok ? 'ok' : 'busy') + '">' + (ok ? '🟢 대출 가능' : '🟡 대출 중') + '</span>'
         + '<span class="bs-acts">'
         + '<button class="bs-mini read" data-action="basket-read" data-title="' + esc(b.title) + '" data-lang="' + b.lang + '">읽었어요</button>'
@@ -3773,6 +3834,9 @@ function openBasketSheet() {
         + '</span></span></div>';
     });
     h += '<div class="book-list">' + rows + '</div>';
+    if (friendN) {
+      h += '<p class="basket-note">👀 표시된 책은 아이가 친구 피드에서 <b>나도 읽을래</b>로 담은 책이에요. 도서관에서 빌릴 책만 남기고 정리해 주세요.</p>';
+    }
   }
   h += '<p class="edit-meta">📚 동네도서관 대출 여부는 예시 정보예요. 정식 버전에서는 도서관 정보나루와 연결돼요.</p>'
     + '<div class="modal-actions" style="display:flex;flex-direction:column;gap:7px;margin-top:13px">'
@@ -5207,7 +5271,7 @@ function snapshotState() {
       };
     }),
     basket: state.basket.map(function (b) {
-      return { title: b.title, lang: b.lang, cat: b.cat || '창작' };
+      return { title: b.title, lang: b.lang, cat: b.cat || '창작', src: (b.src && b.src.nick) ? { nick: b.src.nick } : null };
     }),
     giftsByFamily: (function () {
       ensureGiftFamilies();
@@ -5333,7 +5397,10 @@ function restoreState(raw) {
       var bk = bl + '|' + b.title.trim().toLowerCase();
       if (seenBasket[bk] || basket.length >= 60) return;
       seenBasket[bk] = true;
-      basket.push({ title: b.title.trim().slice(0, 120), lang: bl, cat: normCat(b.cat) });
+      basket.push({
+        title: b.title.trim().slice(0, 120), lang: bl, cat: normCat(b.cat),
+        src: (b.src && typeof b.src.nick === 'string' && b.src.nick.trim()) ? { nick: b.src.nick.trim().slice(0, 20) } : null
+      });
     });
     state.basket = basket;
   }
@@ -5928,6 +5995,7 @@ var ACTIONS = {
     setTimeout(scrollToUpload, 150);
   },
   'basket-toggle': function (el) { toggleBasketAction(el); },
+  'feed-wish': function (el) { feedWishAction(el); },
   'refresh-recs': function () { refreshAiRecs(); },
   'open-basket': function () { openBasketSheet(); },
   'basket-remove': function (el) { removeBasketItem(el.getAttribute('data-title'), el.getAttribute('data-lang')); },
